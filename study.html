@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Zetu Learn – Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--earth:#C0392B;--forest:#27AE60;--sky:#2980B9;--gold:#F39C12;--night:#1A0A2E;--sand:#FEF9F0;--card:#FFFDF7;--border:#E8D5B7;--muted:#7B6E8D;--radius:16px;--shadow:0 4px 20px rgba(26,10,46,0.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--sand);color:var(--night);min-height:100vh;padding-bottom:30px}
+.topbar{background:linear-gradient(135deg,var(--earth),#8E1B0F);padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 14px rgba(192,57,43,0.3)}
+.back{color:#fff;font-weight:700;font-size:0.9rem;text-decoration:none}
+.subj-lbl{font-family:'Baloo 2',cursive;color:#FFE082;font-size:1rem;font-weight:800}
+.app{max-width:720px;margin:0 auto;padding:16px 13px}
+.paper-selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.paper-btn{background:var(--card);border:2.5px solid var(--border);border-radius:14px;padding:14px 12px;cursor:pointer;transition:all 0.2s;text-align:center}
+.paper-btn.active-p1{border-color:#2980B9;background:#EBF5FB}
+.paper-btn.active-p2{border-color:#F39C12;background:#FEF9E7}
+.paper-btn .p-num{font-family:'Baloo 2',cursive;font-size:1.4rem;font-weight:800;display:block}
+.paper-btn .p-type{font-weight:700;font-size:0.75rem;color:var(--muted);margin-top:2px}
+.paper-btn .p-desc{font-size:0.68rem;color:var(--muted);margin-top:4px;line-height:1.4}
+.pb-badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:0.65rem;font-weight:700;margin-top:5px}
+.pb1{background:#EBF5FB;color:#1A5276}.pb2{background:#FEF9E7;color:#7D6608}
+.weak-banner{background:#FEF3CD;border:2px solid var(--gold);border-radius:11px;padding:10px 13px;margin-bottom:13px;font-size:0.82rem;font-weight:700;color:#7D6608}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{padding:7px 16px;border-radius:30px;border:2px solid var(--border);background:var(--card);cursor:pointer;font-weight:700;font-size:0.83rem;color:var(--muted);transition:all 0.2s}
+.tab.active{background:var(--earth);color:#fff;border-color:var(--earth)}
+.panel{display:none}.panel.active{display:block}
+.sec-title{font-family:'Baloo 2',cursive;font-size:1.1rem;color:var(--earth);margin-bottom:11px;font-weight:800}
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.topic-btn{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:11px 10px;cursor:pointer;font-weight:700;font-size:0.77rem;color:var(--night);transition:all 0.2s;text-align:left;display:flex;align-items:flex-start;gap:7px}
+.topic-btn:hover{border-color:var(--earth);background:#FFF5F5}
+.topic-btn.sel{border-color:var(--earth);background:#FFF5F5;color:var(--earth)}
+.topic-btn .ti{font-size:1.1rem;flex-shrink:0}
+.notes-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow);margin-bottom:11px}
+.notes-card h3{font-family:'Baloo 2',cursive;font-size:1rem;color:var(--earth);margin-bottom:7px}
+.notes-card ul{padding-left:16px}
+.notes-card li{margin-bottom:5px;font-size:0.86rem;line-height:1.6}
+.ntag{display:inline-block;background:#FFF3CD;border:1px solid #F4A623;border-radius:7px;padding:2px 8px;font-size:0.69rem;font-weight:700;color:#8B5E00;margin-bottom:7px}
+.q-count-sel{padding:8px 12px;border:2px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-weight:700;background:var(--card);font-size:0.87rem;outline:none;margin-bottom:12px;width:100%}
+.start-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--earth),#8E1B0F);color:#fff;border:none;border-radius:13px;font-family:'Nunito',sans-serif;font-weight:700;font-size:0.97rem;cursor:pointer}
+.start-btn:disabled{opacity:0.45;cursor:not-allowed}
+.loading{text-align:center;padding:44px 20px}
+.spinner{width:44px;height:44px;border:4px solid var(--border);border-top-color:var(--earth);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading p{color:var(--muted);font-weight:700;font-size:0.87rem;line-height:1.7}
+.prog-wrap{height:8px;background:var(--border);border-radius:8px;margin-bottom:16px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--earth),var(--gold));border-radius:8px;transition:width 0.4s}
+.q-count-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.76rem;font-weight:700;color:var(--muted)}
+.quiz-box,.struct-box{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow)}
+.q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:5px}
+.q-topic{font-size:0.72rem;color:var(--muted);font-weight:700}
+.q-tags{display:flex;gap:5px;flex-wrap:wrap}
+.q-weak-tag{background:#FEF3CD;border:1px solid var(--gold);border-radius:6px;padding:1px 7px;font-size:0.67rem;font-weight:700;color:#8B5E00}
+.q-marks-tag{background:#E8F5E9;border:1px solid var(--forest);border-radius:6px;padding:1px 7px;font-size:0.67rem;font-weight:700;color:#1A7340}
+.q-text{font-family:'Baloo 2',cursive;font-size:1rem;font-weight:700;color:var(--night);margin-bottom:13px;line-height:1.5}
+.q-opts{display:grid;gap:8px}
+.q-opt{padding:10px 13px;border-radius:11px;border:2px solid var(--border);background:#FFF3E0;cursor:pointer;font-weight:600;font-size:0.87rem;text-align:left;font-family:'Nunito',sans-serif;transition:all 0.2s}
+.q-opt:hover:not(:disabled){border-color:var(--sky);background:#EBF5FB}
+.q-opt.correct{border-color:var(--forest);background:#EAFAF1;color:#1A7340}
+.q-opt.wrong{border-color:var(--earth);background:#FDEDEC;color:#7B241C}
+.q-opt:disabled{cursor:default}
+.q-explain{margin-top:10px;padding:10px 13px;border-radius:10px;background:#EBF5FB;border:2px solid var(--sky);color:#1A5276;font-size:0.84rem;font-weight:600;display:none}
+.q-next{margin-top:10px;padding:9px 22px;background:var(--earth);color:#fff;border:none;border-radius:30px;font-weight:700;font-size:0.88rem;cursor:pointer;display:none;font-family:'Nunito',sans-serif}
+.struct-passage{background:#F5F0EA;border-left:4px solid var(--earth);border-radius:0 10px 10px 0;padding:13px;margin-bottom:13px;font-size:0.86rem;line-height:1.7;font-style:italic;color:#2C3E50}
+.struct-q-text{font-family:'Baloo 2',cursive;font-size:0.97rem;font-weight:700;color:var(--night);margin-bottom:8px;line-height:1.4}
+textarea.struct-ans{width:100%;padding:10px 12px;border:2px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.86rem;resize:vertical;outline:none;background:var(--card);min-height:75px}
+textarea.struct-ans:focus{border-color:var(--earth)}
+.model-ans{margin-top:9px;padding:11px 13px;background:#EBF5FB;border:2px solid var(--sky);border-radius:10px;font-size:0.83rem;color:#1A5276;font-weight:600;display:none}
+.model-ans strong{display:block;margin-bottom:5px;color:#1A5276}
+.submit-struct{margin-top:13px;padding:10px 22px;background:var(--forest);color:#fff;border:none;border-radius:30px;font-weight:700;font-size:0.88rem;cursor:pointer;font-family:'Nunito',sans-serif}
+.score-card{text-align:center;padding:26px;background:linear-gradient(135deg,#F4A623,#E67E22);border-radius:var(--radius);color:var(--night)}
+.score-card h2{font-family:'Baloo 2',cursive;font-size:1.9rem}
+.score-card p{font-size:0.9rem;margin:8px 0 14px;line-height:1.6}
+.score-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sc-btn{padding:9px 20px;border:none;border-radius:30px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;font-size:0.87rem}
+.sc-retry{background:var(--night);color:#fff}.sc-back{background:#fff;color:var(--night)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="back" href="/dashboard">← Back</a>
+  <div class="subj-lbl" id="subjLbl"></div>
+  <div style="width:50px"></div>
+</div>
+<div class="app">
+  <div id="viewSelect">
+    <div class="sec-title">📄 Choose Paper</div>
+    <div class="paper-selector" id="paperSel"></div>
+    <div id="weakBanner"></div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchMode('notes',this)">📖 Notes</div>
+      <div class="tab" onclick="switchMode('quiz',this)">✏️ Practice Quiz</div>
+    </div>
+    <div class="panel active" id="panelNotes"></div>
+    <div class="panel" id="panelQuiz">
+      <div class="sec-title">🎯 Choose a Topic</div>
+      <div class="topic-grid" id="topicGrid"></div>
+      <label style="font-size:0.81rem;font-weight:700;color:var(--muted);display:block;margin-bottom:6px">Number of questions:</label>
+      <select class="q-count-sel" id="qCountSel">
+        <option value="5">5 questions (Quick practice)</option>
+        <option value="10" selected>10 questions (Standard)</option>
+        <option value="15">15 questions</option>
+        <option value="20">20 questions (Full paper simulation)</option>
+      </select>
+      <button class="start-btn" onclick="startQuiz()">✨ Generate AI Questions</button>
+    </div>
+  </div>
+  <div id="viewQuiz" style="display:none">
+    <div class="q-count-row">
+      <span id="qCounter"></span><span id="qScoreDisp" style="color:var(--forest)"></span>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div id="quizContent"></div>
+  </div>
+  <div id="viewScore" style="display:none"></div>
+</div>
+<script>
+const SUBJ="{{ subject }}";
+const WEAK={{ weak|safe }};
+const SMETA={maths:{name:'Mathematics',icon:'🔢'},english:{name:'English Language',icon:'📝'},shona:{name:'Shona (ChiShona)',icon:'🗣️'},agst:{name:'Agric, Science & ICT',icon:'🌱'},social:{name:'Social Sciences',icon:'🌍'},pea:{name:'PE & Arts',icon:'🎨'}};
+document.getElementById('subjLbl').textContent=SMETA[SUBJ].icon+' '+SMETA[SUBJ].name;
+
+const PAPERS={
+  maths:[{id:'P1',num:'Paper 1',type:'Multiple Choice',pct:'60%',time:'1½ hrs',cls:'pb1',desc:'Number, measures, algebra, data — MCQ'},{id:'P2',num:'Paper 2',type:'Structured',pct:'40%',time:'2 hrs',cls:'pb2',desc:'Show working, word problems, graphs'}],
+  english:[{id:'P1',num:'Paper 1',type:'Multiple Choice',pct:'60%',time:'1½ hrs',cls:'pb1',desc:'Grammar, vocab, comprehension MCQ'},{id:'P2',num:'Paper 2',type:'Structured',pct:'40%',time:'2 hrs',cls:'pb2',desc:'Essay, comprehension passage, summary'}],
+  shona:[{id:'P1',num:'Paper 1',type:'Multiple Choice',pct:'40%',time:'1 hr',cls:'pb1',desc:'Tsumo, madimikira, grammar MCQ'},{id:'P2',num:'Paper 2',type:'Structured',pct:'60%',time:'2 hrs',cls:'pb2',desc:'Ngano, dudziro, tsamba, nhetembo'}],
+  agst:[{id:'P1',num:'Paper 1',type:'Multiple Choice',pct:'60%',time:'1½ hrs',cls:'pb1',desc:'Agriculture, science & ICT MCQ'},{id:'P2',num:'Paper 2',type:'Structured',pct:'40%',time:'2 hrs',cls:'pb2',desc:'Data, diagrams, calculations, extended'}],
+  social:[{id:'P1',num:'Paper 1',type:'Multiple Choice',pct:'50%',time:'1 hr',cls:'pb1',desc:'FAREME, Heritage, Guidance MCQ'},{id:'P2',num:'Paper 2',type:'Structured',pct:'50%',time:'1½ hrs',cls:'pb2',desc:'Source-based, short essays, map work'}],
+  pea:[{id:'P1',num:'Paper 1',type:'Multiple Choice',pct:'100%',time:'1½ hrs',cls:'pb1',desc:'VPA & PE — MCQ only (one paper)'}],
+};
+
+const TOPICS={
+  maths:{
+    P1:[{id:'place_value',name:'Place Value & Large Numbers',icon:'🔢'},{id:'number_ops',name:'Operations & BODMAS',icon:'➗'},{id:'fractions',name:'Fractions & Mixed Numbers',icon:'½'},{id:'decimals',name:'Decimals & Rounding',icon:'0.'},{id:'percentages',name:'Percentages',icon:'%'},{id:'ratio',name:'Ratio & Proportion',icon:'⚖️'},{id:'money',name:'Money, Interest & Profit/Loss',icon:'💰'},{id:'squares',name:'Squares, Cubes & Roots',icon:'√'},{id:'patterns',name:'Number Patterns',icon:'🔁'},{id:'measures',name:'Length, Mass & Capacity',icon:'📏'},{id:'time',name:'Time & Timetables',icon:'🕐'},{id:'perimeter',name:'Perimeter & Area',icon:'📐'},{id:'volume',name:'Volume & Surface Area',icon:'📦'},{id:'shapes_2d',name:'2D Shapes & Angles',icon:'🔷'},{id:'shapes_3d',name:'3D Shapes & Nets',icon:'🎲'},{id:'symmetry',name:'Symmetry & Transformations',icon:'🔄'},{id:'algebra',name:'Algebra — Expressions & Equations',icon:'🔣'},{id:'graphs',name:'Graphs & Data Handling',icon:'📊'},{id:'probability',name:'Probability',icon:'🎲'},{id:'speed',name:'Speed, Distance & Time',icon:'🚗'}],
+    P2:[{id:'p2_numbers',name:'Number Operations (show working)',icon:'🔢'},{id:'p2_fractions',name:'Fractions & % Word Problems',icon:'½'},{id:'p2_money',name:'Money Problems (interest/hire purchase)',icon:'💰'},{id:'p2_measures',name:'Measurement & Conversion',icon:'📏'},{id:'p2_area',name:'Area, Perimeter & Volume',icon:'📐'},{id:'p2_algebra',name:'Algebra — Equations',icon:'🔣'},{id:'p2_graphs',name:'Graph Reading & Data',icon:'📊'},{id:'p2_ratio',name:'Ratio & Proportion Problems',icon:'⚖️'},{id:'p2_speed',name:'Speed, Distance & Time',icon:'🚗'},{id:'p2_geometry',name:'Geometry & Constructions',icon:'📐'}],
+  },
+  english:{
+    P1:[{id:'nouns',name:'Nouns, Pronouns & Articles',icon:'🔤'},{id:'verbs',name:'Verbs & Tenses',icon:'⏱️'},{id:'adj_adv',name:'Adjectives & Adverbs',icon:'💬'},{id:'conjunctions',name:'Conjunctions & Prepositions',icon:'🔗'},{id:'active_passive',name:'Active & Passive Voice',icon:'↔️'},{id:'direct_indirect',name:'Direct & Indirect Speech',icon:'💬'},{id:'question_tags',name:'Question Tags',icon:'❓'},{id:'spelling_punct',name:'Spelling & Punctuation',icon:'✍️'},{id:'figures',name:'Figures of Speech',icon:'🌟'},{id:'synonyms',name:'Synonyms, Antonyms & Vocabulary',icon:'📖'},{id:'sentences',name:'Sentence Types & Structure',icon:'📝'},{id:'comprehension',name:'Comprehension — Short Passage',icon:'📚'}],
+    P2:[{id:'narrative',name:'Narrative Essay',icon:'📖'},{id:'descriptive',name:'Descriptive Essay',icon:'🎨'},{id:'argumentative',name:'Argumentative Essay',icon:'⚖️'},{id:'formal_letter',name:'Formal Letter Writing',icon:'✉️'},{id:'informal_letter',name:'Informal Letter Writing',icon:'💌'},{id:'report',name:'Report / Speech / Notice',icon:'📋'},{id:'comprehension_p2',name:'Comprehension Passage & Questions',icon:'📚'},{id:'summary',name:'Summary Writing',icon:'📝'},{id:'register',name:'Register & Functional Writing',icon:'📋'}],
+  },
+  shona:{
+    P1:[{id:'tsumo',name:'Tsumo (Proverbs)',icon:'💬'},{id:'madimikira',name:'Madimikira / Zvirahwe (Riddles)',icon:'🤔'},{id:'nyaudzo',name:'Nyaudzosingwi (Tongue Twisters)',icon:'👅'},{id:'vocab',name:'Mazwi neZvirevo (Vocabulary)',icon:'📖'},{id:'grammar_p1',name:'Grammar — Chirevo & Izwi',icon:'📝'},{id:'reading',name:'Verenga — Short Passage',icon:'📖'}],
+    P2:[{id:'ngano',name:'Ngano (Folktales)',icon:'📚'},{id:'dudziro',name:'Dudziro / Pfupiso (Summary)',icon:'📝'},{id:'tsamba_formal',name:'Tsamba Yekudana (Formal Letter)',icon:'✉️'},{id:'tsamba_inf',name:'Tsamba Yeshamwari (Informal)',icon:'💌'},{id:'rondedzero',name:'Rondedzero (Narrative)',icon:'📖'},{id:'nhetembo',name:'Nhetembo (Poetry)',icon:'🎵'},{id:'grammar_p2',name:'Grammar Extended',icon:'📝'},{id:'inzwi',name:"Inzwi reMunyori (Writer's Voice)",icon:'🗣️'}],
+  },
+  agst:{
+    P1:[{id:'soil',name:'Soil Types & Profile',icon:'🌱'},{id:'tillage',name:'Tillage & Land Preparation',icon:'🚜'},{id:'planting',name:'Planting Methods & Spacing',icon:'🌾'},{id:'fertilisers',name:'Fertilisers — NPK & Organic',icon:'💊'},{id:'weeding',name:'Weeding, Irrigation & Harvesting',icon:'💧'},{id:'crop_rotation',name:'Crop Rotation & Mixed Farming',icon:'🔄'},{id:'livestock',name:'Livestock Types & Housing',icon:'🐄'},{id:'animal_nutri',name:'Animal Nutrition',icon:'🌿'},{id:'diseases',name:'Animal Diseases & Prevention',icon:'💉'},{id:'horticulture',name:'Horticulture',icon:'🥦'},{id:'cells',name:'Cells — Structure & Function',icon:'🔬'},{id:'nutrition_sci',name:'Human Nutrition & Deficiency Diseases',icon:'🍎'},{id:'body_systems',name:'Body Systems',icon:'🫀'},{id:'reproduction',name:'Reproduction (Human & Plant)',icon:'🌸'},{id:'ecosystems',name:'Ecosystems & Food Chains',icon:'🌍'},{id:'forces',name:'Forces & Simple Machines',icon:'⚙️'},{id:'electricity',name:'Electricity & Circuits',icon:'⚡'},{id:'matter',name:'States of Matter & Mixtures',icon:'🧪'},{id:'light_sound',name:'Light, Sound & Heat',icon:'💡'},{id:'ict_hw',name:'ICT — Hardware & Software',icon:'💻'},{id:'ict_safety',name:'ICT — Internet Safety',icon:'🔒'}],
+    P2:[{id:'p2_crops',name:'Crop Production Extended',icon:'🌾'},{id:'p2_animals',name:'Animal Husbandry Extended',icon:'🐄'},{id:'p2_science',name:'Science Data & Diagrams',icon:'🔬'},{id:'p2_ict',name:'ICT Application Questions',icon:'💻'},{id:'p2_calc',name:'Science Calculations',icon:'🧮'}],
+  },
+  social:{
+    P1:[{id:'zim_history',name:'Zimbabwe History & Independence',icon:'🏛️'},{id:'great_zim',name:'Great Zimbabwe & Ancient Kingdoms',icon:'🏰'},{id:'colonial',name:'Colonial Period & Chimurenga',icon:'⚔️'},{id:'post_indep',name:'Post-Independence Zimbabwe',icon:'🇿🇼'},{id:'government',name:'Government & Constitution',icon:'⚖️'},{id:'symbols',name:'National Symbols',icon:'🦅'},{id:'africa_geog',name:'African Geography & Map Work',icon:'🗺️'},{id:'zim_geog',name:'Zimbabwe Geography',icon:'⛰️'},{id:'economy',name:'Zimbabwe Economy & Resources',icon:'💰'},{id:'sadc_au',name:'SADC, AU & International Relations',icon:'🤝'},{id:'africa_history',name:'African History',icon:'🌍'},{id:'colonialism',name:'Colonialism & Independence',icon:'🗺️'},{id:'family',name:'Family Types & Roles',icon:'👨‍👩‍👧'},{id:'religions',name:'World Religions',icon:'🙏'},{id:'moral',name:'Moral Values & Ubuntu/Unhu',icon:'🤝'},{id:'citizenship',name:'Citizenship & Human Rights',icon:'🏳️'},{id:'guidance',name:'Guidance — Careers & HIV/AIDS',icon:'🧭'},{id:'substance',name:'Substance Abuse & Peer Pressure',icon:'🚫'}],
+    P2:[{id:'p2_heritage',name:'Heritage Essay & Source Work',icon:'🏛️'},{id:'p2_geog',name:'Map Work & Geography',icon:'🗺️'},{id:'p2_fareme',name:'FAREME Extended',icon:'👨‍👩‍👧'},{id:'p2_african',name:'African History Analysis',icon:'🌍'},{id:'p2_guidance',name:'Guidance Extended Response',icon:'🧭'}],
+  },
+  pea:{
+    P1:[{id:'elements',name:'Elements & Principles of Art',icon:'🎨'},{id:'colour',name:'Colour Theory',icon:'🌈'},{id:'art_tech',name:'Art Techniques & Media',icon:'🖌️'},{id:'zim_art',name:'Zimbabwean & African Art',icon:'🏺'},{id:'music_theory',name:'Music Notation & Theory',icon:'🎵'},{id:'instruments',name:'Traditional Instruments',icon:'🎶'},{id:'zim_music',name:'Zimbabwe Music & Musicians',icon:'🎤'},{id:'drama',name:'Drama Elements',icon:'🎭'},{id:'dance_trad',name:'Traditional Dances',icon:'💃'},{id:'dance_mod',name:'Modern Dance & Choreography',icon:'🕺'},{id:'fitness',name:'Components of Fitness',icon:'🏃'},{id:'fitt',name:'FITT Principle & Training',icon:'📋'},{id:'nutrition_pe',name:'Nutrition & Sports Performance',icon:'🍎'},{id:'first_aid',name:'First Aid & Injury Prevention',icon:'🩹'},{id:'football',name:'Football Rules & Skills',icon:'⚽'},{id:'netball',name:'Netball Rules & Positions',icon:'🏀'},{id:'athletics',name:'Athletics — Track & Field',icon:'🏃'},{id:'cricket',name:'Cricket & Other Sports',icon:'🏏'},{id:'mass',name:'Mass Displays & Sports Admin',icon:'🎪'},{id:'olympics',name:'Olympics & African Games',icon:'🥇'}],
+  },
+};
+
+const NOTES={
+  maths:{
+    place_value:[{title:'Place Value & Large Numbers',points:['Read & write numbers to 10 000 000 (ten million)','Place value columns: millions, HT, T-thousands, thousands, hundreds, tens, ones','Rounding: digit to right ≥5 → round up; <5 → round down','Standard form: 3 200 000 = 3.2 × 10⁶','Roman numerals: I=1 V=5 X=10 L=50 C=100 D=500 M=1000','Example: 2 406 035 → two million, four hundred and six thousand and thirty-five']}],
+    fractions:[{title:'Fractions & Mixed Numbers',points:['Equivalent fractions: ½ = 2/4 = 4/8 = 50%','To add/subtract: find LCM as common denominator','Multiply fractions: multiply numerators, multiply denominators','Divide fractions: flip second fraction then multiply (KCF method)','Mixed number → improper: 2¾ = (2×4+3)/4 = 11/4','Improper → mixed: 11/4 = 2 remainder 3 = 2¾']}],
+    percentages:[{title:'Percentages, Ratio & Proportion',points:['% of amount: 15% of 80 = 15/100 × 80 = 12','% increase = (increase ÷ original) × 100','% decrease = (decrease ÷ original) × 100','Ratio 2:3 → total parts=5; share $50 → $20 and $30','Direct proportion: if 3 books cost $9, then 7 cost $21','Inverse proportion: more workers = less time']}],
+    money:[{title:'Money, Interest, Profit & Loss',points:['Simple Interest (SI) = PRT/100 (P=principal, R=rate%, T=time in years)','Amount = Principal + Interest','Profit = Selling Price − Cost Price','Loss = Cost Price − Selling Price','% Profit = (Profit ÷ Cost Price) × 100','Hire Purchase: Total = Deposit + (Monthly payment × Months)','Discount = Original Price × Discount%/100']}],
+    perimeter:[{title:'Perimeter, Area & Formulae',points:['Perimeter = sum of all sides (unit: cm or m)','Area of rectangle = length × width (unit: cm² or m²)','Area of square = side²','Area of triangle = ½ × base × height','Area of trapezium = ½ × (a + b) × h','Area of circle = π × r² (π ≈ 3.14 or 22/7)','Circumference of circle = 2πr or πd']}],
+    volume:[{title:'Volume & Surface Area',points:['Volume of cuboid = length × width × height (unit: cm³)','Volume of cylinder = πr²h','Surface area of cuboid = 2(lb + bh + lh)','1 litre = 1000 cm³; 1 m³ = 1 000 000 cm³','Capacity and volume — same formula, different units']}],
+    algebra:[{title:'Algebra — Expressions & Equations',points:['Like terms: 3x + 5x = 8x; 4y − y = 3y; cannot add 3x + 2y','Solve: 2x + 5 = 13 → 2x = 8 → x = 4','Solve: 3(x−2) = 9 → 3x−6=9 → 3x=15 → x=5','Substitution: if x=3, y=2 → 2x+3y = 6+6 = 12','Inequalities: x > 5; x ≤ 10; show on number line','Simultaneous equations: solve two equations together']}],
+    graphs:[{title:'Graphs, Charts & Statistics',points:['Mean = sum of all values ÷ number of values','Median = middle value when sorted in order','Mode = most frequently occurring value','Range = highest value − lowest value','Bar graph: compare categories; Line graph: show change over time','Pie chart: each sector = (frequency/total) × 360°','Probability: P = favourable outcomes ÷ total possible outcomes']}],
+  },
+  english:{
+    nouns:[{title:'Nouns, Pronouns & Articles',points:['Common noun: dog, tree, school, city','Proper noun: Harare, Chipo, ZIMSEC (capital letter always)','Abstract noun: love, freedom, courage, happiness','Collective noun: a herd of cattle, a flock of birds, a pride of lions','Subject pronouns: I, you, he, she, it, we, they','Object pronouns: me, you, him, her, it, us, them','Possessive: my/mine, your/yours, his, her/hers, its, our/ours, their/theirs','Articles: a (before consonant sound), an (before vowel sound), the (specific)']}],
+    verbs:[{title:'Verbs & Tenses',points:['Simple present: She writes every day (habit)','Simple past: She wrote yesterday (completed)','Present continuous: She is writing now (in progress)','Past continuous: She was writing when I arrived','Present perfect: She has written the letter (completed, still relevant)','Past perfect: She had written it before he arrived','Simple future: She will write / She is going to write','Future continuous: She will be writing at 3pm']}],
+    active_passive:[{title:'Active & Passive Voice',points:['Active: Subject DOES the action → "Chipo wrote the letter"','Passive: Subject RECEIVES action → "The letter was written by Chipo"','Formation: verb TO BE + past participle + (by + agent)','Present passive: is/are + past participle → "The book is read by pupils"','Past passive: was/were + past participle → "The book was read"','Remove "by + agent" if unknown or unimportant']}],
+    figures:[{title:'Figures of Speech',points:['Simile: comparison using "like" or "as" → "brave as a lion"','Metaphor: says something IS something → "He is a lion in battle"','Personification: human quality to non-human → "The sun smiled on us"','Alliteration: repeated consonant sound → "Peter Piper picked..."','Onomatopoeia: words sound like what they describe → buzz, crash, hiss, murmur','Hyperbole: exaggeration → "I have told you a million times!"','Irony: saying opposite of what you mean']}],
+    direct_indirect:[{title:'Direct & Indirect Speech',points:['Direct: exact words in inverted commas → He said, "I am hungry."','Indirect/Reported: no inverted commas → He said that he was hungry.','Changes in pronouns: I→he/she; we→they','Changes in tense: am→was; is→was; will→would; can→could','Changes in time words: now→then; today→that day; tomorrow→the next day','Reporting verbs: said, told, asked, replied, announced, complained']}],
+  },
+  shona:{
+    tsumo:[{title:'Tsumo dzeChiShona (Proverbs)',points:['Chara chimwe hachitswanyi inda — one finger cannot kill a louse (teamwork)','Ukama igasva hunozadziswa nokudya — kinship is completed by sharing food','Zano rinopa musoro — advice is wisdom','Kugara nhaka huona dzevamwe — to inherit is to see others\' history','Muromo hauperi kudya — one never stops learning','Zenda haripindi murume — a real man pays his debts','Husiku hauperi mambakwedza — no night lasts forever (hope)','Shungu dzinouraya muridzi — jealousy destroys the owner']}],
+    madimikira:[{title:'Madimikira — Zvirahwe',points:['Madimikira = riddles, used to exercise the mind','Format: Murayiridzi anoti: "Ndine..." → Mudzivisi anopindura','Example: "Ndinoenda ndichirimuka ndichitakura imba yangu" → nhoro (snail)','Example: "Ndine maziso asi handione, ndine muromo asi handitaure" → mufananidzo/photo','Zvirahwe zvinobatanidza vana nemakurukuru (young and old)','Kupindura kunodiwa kufungisisa nekuchenjera']}],
+    ngano:[{title:'Ngano dzeChiShona',points:['Zvikamu zvengano: kutanga (beginning), pakati (body), magumo (end) + chifundo (moral)','Vamiriri: Tsuro (clever hare), Shumba (strong lion), Gudo (baboon), Nzou (elephant)','Tsuro naGudo: tsuro anobvuma kuchenjera kunokunda simba','Chifundo: pfungwa inobuda pakupera kwengano','Kunyora ngano: shandisa chirevo chepfupi; taura nheyo zvakananga','Nguva dzechiShona: akaita (past); anoti (present); achaita (future)']}],
+    nhetembo:[{title:'Nhetembo — Poetry',points:['Nhetembo = poem; mavhesi = stanzas; mitsara = lines','Rwiyo = rhyme (kufanana kwemashoko pakumisikidza)','Pfungwa huru = main theme of the poem','Mifananidzo = imagery (word pictures)','Kutaura kwemwechena = tone (akasuruvara/akafara/akatsamwa)','Kuongorora nhetembo: pfungwa, mifananidzo, inzwi, chirevo']}],
+  },
+  agst:{
+    soil:[{title:'Soil Types & Profile',points:['Sandy: large particles, drains fast, low nutrients, light coloured','Clay: tiny particles, holds water, waterlogged, heavy, cracks when dry','Loam: sand + clay + humus mixture — BEST for crops','Silt: fine particles, fertile, found near rivers','Soil profile: Horizon A (topsoil/humus), Horizon B (subsoil), Horizon C (parent rock/bedrock)','Soil pH: below 7 = acidic; 7 = neutral; above 7 = alkaline; crops prefer 6–7']}],
+    fertilisers:[{title:'Fertilisers',points:['N (Nitrogen): promotes leafy green growth','P (Phosphorus): promotes strong roots and flowers','K (Potassium): promotes fruiting, disease resistance, stem strength','NPK compound fertiliser contains all three nutrients','Organic fertilisers: manure, compost — improve soil structure, slow-release','Inorganic/artificial: AN (ammonium nitrate), Compound D — fast-acting, can burn plants if overused']}],
+    diseases:[{title:'Animal Diseases & Prevention',points:['Foot and Mouth Disease (FMD): cattle; blisters on feet/mouth; vaccinate','Newcastle Disease: poultry; kills fast; vaccinate','Anthrax: cattle/humans; sudden death; notify vet; do NOT skin carcass','Blackleg: cattle; sudden lameness/swelling; vaccinate calves','Tick-borne diseases (East Coast Fever, Heartwater): dip/spray regularly','Signs of sick animal: loss of appetite, dull eyes, discharge, limping, rough coat']}],
+    cells:[{title:'Cells — Structure & Function',points:['Cell = smallest unit of all living things','Plant cell unique parts: cell wall (rigid support), chloroplasts (photosynthesis), large central vacuole','Animal cell: no cell wall, no chloroplasts, small/no vacuole','Both have: nucleus (control centre), cell membrane, cytoplasm, mitochondria','Mitochondria: site of respiration — releases energy','Photosynthesis: CO₂ + H₂O + sunlight → glucose + O₂ (in chloroplasts)']}],
+    nutrition_sci:[{title:'Human Nutrition & Deficiency Diseases',points:['Carbohydrates: energy → sadza, rice, bread, potatoes, sweet potatoes','Proteins: growth & repair → meat, fish, eggs, beans, groundnuts','Fats: stored energy, warmth → cooking oil, butter, avocado, nuts','Vitamins & Minerals: body regulation → fruits and vegetables','Kwashiorkor: protein deficiency → swollen belly, thin limbs','Marasmus: calorie/protein deficiency → very thin, wasted muscles','Rickets: Vitamin D/calcium deficiency → soft, bent bones','Scurvy: Vitamin C deficiency → bleeding gums, sore joints','Anaemia: iron deficiency → tiredness, pale skin']}],
+    forces:[{title:'Forces & Simple Machines',points:['Force = push or pull; measured in Newtons (N)','Types: gravity, friction, upthrust (buoyancy), normal force, applied force','Friction: opposes motion; useful (brakes) and harmful (wear)','Simple machines reduce effort: lever, pulley, inclined plane, wheel and axle, wedge, screw','Lever: effort × effort arm = load × load arm','Mechanical advantage = load ÷ effort','Speed = Distance ÷ Time; Distance = Speed × Time; Time = Distance ÷ Speed']}],
+    electricity:[{title:'Electricity',points:['Series circuit: one path; one break stops all; same current throughout','Parallel circuit: multiple paths; one break does not stop others; same voltage','Conductors: allow current (copper, iron, graphite, salt water)','Insulators: block current (plastic, rubber, wood, glass, dry air)','Safety rules: use correct fuse; dry hands; cover live wires; earthing','Circuit symbols: cell, battery, bulb, switch, wire, resistor, ammeter']}],
+  },
+  social:{
+    zim_history:[{title:'Zimbabwe History',points:['San (Bushmen): first inhabitants of Zimbabwe — rock paintings','Rozvi Empire: succeeded Mutapa; built stone enclosures','Mutapa Empire: controlled gold trade with Arab and Portuguese traders','1890: Pioneer Column entered Zimbabwe; British South Africa Company took control','1896–97: First Chimurenga — Shona & Ndebele rebellion against BSAC','1965: UDI (Unilateral Declaration of Independence) by Ian Smith','1966–79: Second Chimurenga (liberation war); ZANLA & ZIPRA forces','18 April 1980: Independence; Zimbabwe became a republic']}],
+    great_zim:[{title:'Great Zimbabwe',points:['Built by Shona people (Karanga group) from 11th–15th century AD','Made of granite blocks — no mortar used (dry-stone walling)','Parts: Hill Complex (royal residence), Great Enclosure (queen\'s residence?), Valley Ruins','Trade goods: gold, ivory, copper exchanged with Arab, Indian, Chinese traders','Zimbabwe Bird: 8 soapstone carvings found in ruins — national symbol','Decline: soil exhaustion, drought, overgrazing, trade route shifts','UNESCO World Heritage Site since 1986']}],
+    religions:[{title:'World Religions',points:['Christianity: Jesus Christ (founder); Bible (holy book); Church (worship); Sunday service; Easter & Christmas','Islam: Prophet Muhammad; Quran; Mosque; Salah (5 prayers/day); Ramadan fasting','Judaism: Moses; Torah; Synagogue; Saturday Sabbath','Hinduism: no single founder; Vedas; Temple; Diwali; belief in karma/reincarnation','Buddhism: Siddhartha Gautama; Tripitaka; Monastery/Temple; Noble Eightfold Path; Nirvana','Traditional African Religion: ancestor spirits (vadzimu); spirit mediums (svikiro); nature spirits']}],
+    moral:[{title:'Moral Values & Ubuntu/Unhu',points:['Ubuntu/Unhu philosophy: "I am because we are" — communal identity','Key moral values: honesty, respect, responsibility, justice, love, humility, hard work','Citizenship: voting, paying taxes, obeying laws, community service','Human rights: life, education, health, freedom of speech, equality','Gender equality: equal rights, opportunities and respect for all genders','Environmental ethics: reduce, reuse, recycle; protect biodiversity; avoid pollution']}],
+    guidance:[{title:'Guidance & Counselling',points:['HIV/AIDS: spread through unprotected sex, sharing needles, mother-to-child; NOT by touch/air/food','Prevention: abstinence, faithfulness, condom use, testing','ARVs: antiretroviral drugs — manage HIV, not a cure','Stigma: negative attitudes toward HIV+ people — wrong and harmful','Peer pressure: friends influence behaviour — be assertive, say NO','Drug abuse: alcohol, mbanje, cigarettes, glue — harm health, family, future','SMART goals: Specific, Measurable, Achievable, Relevant, Time-bound']}],
+  },
+  pea:{
+    elements:[{title:'Elements & Principles of Art',points:['7 Elements of Art: Line, Shape, Form, Colour, Texture, Space, Value','Line types: horizontal (calm/stability), vertical (strength), diagonal (action/movement)','Shape: flat 2D outline (circle, square); Form: 3D solid (sphere, cube)','Texture: visual or tactile surface quality — rough, smooth, bumpy, glossy','Space: positive space (objects) and negative space (background)','Value: lightness/darkness of a colour — creates depth and contrast']}],
+    colour:[{title:'Colour Theory',points:['Primary colours: Red, Yellow, Blue (cannot be mixed from other colours)','Secondary colours: Orange (R+Y), Green (Y+B), Purple/Violet (R+B)','Tertiary colours: red-orange, yellow-green, blue-violet, etc.','Warm colours: reds, oranges, yellows — energetic, advancing','Cool colours: blues, greens, purples — calm, receding','Complementary colours: opposite on colour wheel (Red–Green; Blue–Orange; Yellow–Purple)','Tints: colour + white (lighter); Shades: colour + black (darker)']}],
+    instruments:[{title:'Traditional Zimbabwean Instruments',points:['Mbira (thumb piano): plucked metal tines on wooden board — UNESCO Intangible Cultural Heritage','Marimba: wooden bars + resonators, struck with mallets — national instrument of Zimbabwe','Ngoma: drums of various sizes — used in ceremonies, communication, celebration','Hosho: pair of gourd rattles — used to accompany mbira','Chipendani: musical bow — mouthpiece changes tone; solo instrument','Each instrument carries cultural, spiritual and ceremonial significance']}],
+    fitness:[{title:'Components of Physical Fitness',points:['Cardiovascular/Cardiorespiratory endurance: heart+lungs sustain activity (running, swimming, cycling)','Muscular strength: maximum force in one effort (weightlifting)','Muscular endurance: repeated muscular effort (push-ups, sit-ups)','Flexibility: range of motion at joints (stretching, gymnastics)','Body composition: ratio of fat to lean tissue','Speed: move quickly; Agility: change direction fast; Balance: maintain equilibrium','Coordination: combine body movements smoothly; Reaction time: respond to stimulus quickly']}],
+    football:[{title:'Football (Soccer) Rules',points:['Two teams of 11 players; duration: two 45-minute halves (90 min total)','Offside: attacker must have ≥2 defenders (including keeper) between them and goal at moment of pass','Yellow card = warning; two yellows = red card','Red card = immediate sending off; team plays with 10','Penalty kick: awarded for foul inside penalty area; taken from penalty spot','Throw-in: both feet on ground, ball thrown from behind head with both hands','Goal kick: awarded when ball crosses goal line last touched by attacker']}],
+    netball:[{title:'Netball Rules & Positions',points:['7 players per team; 4 x 15-minute quarters; played on a court divided in thirds','GS (Goal Shooter): shoots goals; allowed in D and goal third only','GA (Goal Attack): shoots and feeds; front two thirds + D','WA (Wing Attack): feeds players; centre + attacking third (not D)','C (Centre): links defence and attack; entire court except both Ds','WD (Wing Defence): marks WA; centre + defensive third (not D)','GD (Goal Defence): marks GA; back two thirds + D','GK (Goal Keeper): guards goal; goal third + D only','No running with ball; must pass within 3 seconds of receiving']}],
+  },
+};
+
+let selPaper=PAPERS[SUBJ][0].id, selTopic='', questions=[], qIdx=0, qScore=0, qAns=false;
+
+// render paper buttons
+function renderPapers(){
+  document.getElementById('paperSel').innerHTML=PAPERS[SUBJ].map(p=>`
+    <div class="paper-btn ${p.id===selPaper?'active-'+p.id.toLowerCase():''}" id="pb_${p.id}" onclick="selPaper_f('${p.id}')">
+      <span class="p-num" style="color:${p.id==='P1'?'#2980B9':'#F39C12'}">${p.num}</span>
+      <div class="p-type">${p.type}</div>
+      <div class="p-desc">${p.desc}</div>
+      <span class="pb-badge ${p.cls}">${p.pct} · ${p.time}</span>
+    </div>`).join('');
+}
+
+function selPaper_f(pid){
+  selPaper=pid; selTopic='';
+  document.querySelectorAll('.paper-btn').forEach(b=>{b.className='paper-btn';});
+  const el=document.getElementById('pb_'+pid);
+  if(el) el.classList.add('active-'+pid.toLowerCase());
+  renderTopics(); renderNotes();
+}
+
+function renderTopics(){
+  const ts=(TOPICS[SUBJ]&&TOPICS[SUBJ][selPaper])||[];
+  if(!selTopic && ts.length) selTopic=ts[0].id;
+  document.getElementById('topicGrid').innerHTML=ts.map(t=>`
+    <div class="topic-btn ${t.id===selTopic?'sel':''}" onclick="pickTopic('${t.id}',this)">
+      <span class="ti">${t.icon}</span><span>${t.name}</span>
+    </div>`).join('');
+}
+
+function pickTopic(id,el){
+  selTopic=id;
+  document.querySelectorAll('.topic-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  renderNotes();
+}
+
+function switchMode(mode,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panelNotes').classList.toggle('active',mode==='notes');
+  document.getElementById('panelQuiz').classList.toggle('active',mode==='quiz');
+}
+
+function renderNotes(){
+  const nb=(NOTES[SUBJ]&&NOTES[SUBJ][selTopic])||[];
+  const el=document.getElementById('panelNotes');
+  if(!nb.length){el.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted);font-weight:700;font-size:0.85rem">Switch to Quiz tab to practice AI questions on this topic!</div>';return;}
+  el.innerHTML=nb.map(n=>`<div class="notes-card"><span class="ntag">${SMETA[SUBJ].icon} ${selPaper} ZIMSEC Notes</span><h3>${n.title}</h3><ul>${n.points.map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('');
+}
+
+// weak banner
+if(WEAK.length) document.getElementById('weakBanner').innerHTML=`<div class="weak-banner">⚠️ Weak areas: <b>${WEAK.map(w=>w.topic).join(', ')}</b> — will be prioritised!</div>`;
+
+renderPapers(); renderTopics(); renderNotes();
+
+async function startQuiz(){
+  const ts=(TOPICS[SUBJ]&&TOPICS[SUBJ][selPaper])||[];
+  const tObj=ts.find(t=>t.id===selTopic)||ts[0];
+  const tName=tObj?tObj.name:selTopic;
+  const count=parseInt(document.getElementById('qCountSel').value)||10;
+  document.getElementById('viewSelect').style.display='none';
+  document.getElementById('viewQuiz').style.display='block';
+  document.getElementById('viewScore').style.display='none';
+  document.getElementById('quizContent').innerHTML=`<div class="loading"><div class="spinner"></div><p>🦁 Simba is generating your ${selPaper} questions...<br><small>Topic: <b>${tName}</b><br>${WEAK.length?'Adapting to your weak areas...':'Covering key syllabus points...'}</small></p></div>`;
+  qIdx=0; qScore=0; qAns=false; questions=[];
+  try{
+    const r=await fetch('/api/generate_questions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject:SUBJ,paper:selPaper,topic:tName,weak_topics:WEAK,count})});
+    const d=await r.json();
+    if(d.ok&&d.questions&&d.questions.length){questions=d.questions;renderQ();}
+    else showErr('Could not generate questions: '+(d.error||'Unknown error'));
+  }catch(e){showErr('Network error — check your internet connection.');}
+}
+
+function showErr(m){document.getElementById('quizContent').innerHTML=`<div style="padding:20px;text-align:center;color:var(--earth);font-weight:700;font-size:0.87rem">${m}<br><br><button onclick="goBack()" style="padding:9px 20px;background:var(--earth);color:#fff;border:none;border-radius:20px;cursor:pointer;font-weight:700;font-family:'Nunito',sans-serif">← Go Back</button></div>`;}
+
+function renderQ(){
+  const q=questions[qIdx];
+  const isWeak=WEAK.some(w=>w.topic&&q.topic&&q.topic.toLowerCase().includes(w.topic.toLowerCase().split(' ')[0]));
+  document.getElementById('qCounter').textContent=`Q${qIdx+1} of ${questions.length} · ${selPaper}`;
+  document.getElementById('qScoreDisp').textContent=`Score: ${qScore}`;
+  document.getElementById('progFill').style.width=(qIdx/questions.length*100)+'%';
+  qAns=false;
+  const weakTag=isWeak?'<span class="q-weak-tag">⚠️ Weak area</span>':'';
+  const mTag=`<span class="q-marks-tag">[${q.marks||1} mark${(q.marks||1)>1?'s':''}]</span>`;
+  if(q.type==='structured'){
+    document.getElementById('quizContent').innerHTML=`
+      <div class="struct-box">
+        <div class="q-meta"><span class="q-topic">${q.topic||''}</span><div class="q-tags">${weakTag}${mTag}</div></div>
+        ${q.passage?`<div class="struct-passage">${q.passage}</div>`:''}
+        <div class="struct-q-text">${q.question}</div>
+        <textarea class="struct-ans" id="stuAns" placeholder="Write your answer here..."></textarea>
+        <div class="model-ans" id="modelAns"><strong>📋 Model Answer / Marking Points:</strong><br>${q.explanation||''}</div>
+        <br>
+        <button class="submit-struct" id="subBtn" onclick="submitStruct()">✓ Check Answer</button>
+        <button class="q-next" id="qNext" onclick="nextQ()">${qIdx+1<questions.length?'Next Question →':'See Results 🏆'}</button>
+      </div>`;
+  } else {
+    document.getElementById('quizContent').innerHTML=`
+      <div class="quiz-box">
+        <div class="q-meta"><span class="q-topic">${q.topic||''}</span><div class="q-tags">${weakTag}${mTag}</div></div>
+        <div class="q-text">${q.question}</div>
+        <div class="q-opts">${(q.options||[]).map((o,i)=>`<button class="q-opt" onclick="answerMCQ(${i})">${o}</button>`).join('')}</div>
+        <div class="q-explain" id="qExp">${q.explanation||''}</div>
+        <button class="q-next" id="qNext" onclick="nextQ()">${qIdx+1<questions.length?'Next Question →':'See Results 🏆'}</button>
+      </div>`;
+  }
+}
+
+function answerMCQ(i){
+  if(qAns)return; qAns=true;
+  const q=questions[qIdx];
+  document.querySelectorAll('.q-opt').forEach(o=>o.disabled=true);
+  if(q.correct>=0&&q.correct<(q.options||[]).length) document.querySelectorAll('.q-opt')[q.correct].classList.add('correct');
+  if(i===q.correct)qScore++;
+  else document.querySelectorAll('.q-opt')[i].classList.add('wrong');
+  const exp=document.getElementById('qExp'); if(exp)exp.style.display='block';
+  document.getElementById('qNext').style.display='inline-block';
+}
+
+function submitStruct(){
+  if(qAns)return; qAns=true; qScore++;
+  const ma=document.getElementById('modelAns'); if(ma)ma.style.display='block';
+  const sb=document.getElementById('subBtn'); if(sb)sb.disabled=true;
+  document.getElementById('qNext').style.display='inline-block';
+}
+
+async function nextQ(){
+  if(qIdx+1<questions.length){qIdx++;renderQ();}
+  else await finishQuiz();
+}
+
+async function finishQuiz(){
+  const pct=Math.round(qScore/questions.length*100);
+  const ts=(TOPICS[SUBJ]&&TOPICS[SUBJ][selPaper])||[];
+  const tObj=ts.find(t=>t.id===selTopic)||ts[0];
+  const tName=tObj?tObj.name:selTopic;
+  try{await fetch('/api/save_progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject:SUBJ,paper:selPaper,topic:tName,correct:qScore,total:questions.length,weak_topics:WEAK})});}catch(e){}
+  document.getElementById('viewQuiz').style.display='none';
+  document.getElementById('viewScore').style.display='block';
+  const emoji=pct>=80?'🎉':pct>=60?'👍':'📚';
+  const msg=pct>=80?'Excellent work! Simba is proud of you!':pct>=60?'Good effort — keep practising!':'Keep going — Simba will focus on your weak areas next time!';
+  document.getElementById('viewScore').innerHTML=`
+    <div class="score-card">
+      <h2>${emoji} ${pct}%</h2>
+      <p>${qScore} / ${questions.length} correct · ${selPaper}<br><small>${msg}</small></p>
+      <div class="score-btns">
+        <button class="sc-btn sc-retry" onclick="startQuiz()">🔄 New Questions</button>
+        <button class="sc-btn sc-back" onclick="goBack()">← Change Topic</button>
+      </div>
+    </div>`;
+}
+
+function goBack(){document.getElementById('viewSelect').style.display='block';document.getElementById('viewQuiz').style.display='none';document.getElementById('viewScore').style.display='none';}
+</script>
+</body>
+</html>

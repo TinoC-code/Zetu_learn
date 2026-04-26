@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Zetu Learn – ZIMSEC Grade 7</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;min-height:100vh;background:linear-gradient(135deg,#1A0A2E 0%,#4A1A8E 50%,#8E1B0F 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#FFFDF7;border-radius:24px;padding:30px 26px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.35)}
+.logo{text-align:center;margin-bottom:22px}
+.logo .globe{font-size:3rem;display:block;margin-bottom:6px}
+.logo h1{font-family:'Baloo 2',cursive;font-size:1.9rem;color:#C0392B;margin-bottom:3px}
+.logo p{color:#7B6E8D;font-size:0.82rem}
+.logo .zimsec-tag{display:inline-block;background:#FFF3CD;border:1.5px solid #F4A623;border-radius:8px;padding:2px 10px;font-size:0.72rem;font-weight:700;color:#8B5E00;margin-top:6px}
+.tabs{display:flex;background:#F5F0EA;border-radius:12px;padding:4px;margin-bottom:22px}
+.tab-btn{flex:1;padding:8px;border:none;background:none;border-radius:9px;font-family:'Nunito',sans-serif;font-weight:700;font-size:0.88rem;cursor:pointer;color:#7B6E8D;transition:all 0.2s}
+.tab-btn.active{background:#C0392B;color:#fff}
+.form{display:none}.form.active{display:block}
+.field{margin-bottom:13px}
+.field label{display:block;font-weight:700;font-size:0.82rem;color:#1A0A2E;margin-bottom:5px}
+.field input{width:100%;padding:11px 13px;border:2px solid #E8D5B7;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.93rem;outline:none;background:#FFF9F0}
+.field input:focus{border-color:#C0392B}
+.btn{width:100%;padding:12px;background:linear-gradient(135deg,#C0392B,#8E1B0F);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-weight:700;font-size:0.97rem;cursor:pointer;margin-top:4px;transition:opacity 0.2s}
+.btn:hover{opacity:0.9}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+.msg{margin-top:11px;padding:9px 13px;border-radius:10px;font-weight:700;font-size:0.85rem;text-align:center;display:none}
+.msg.error{background:#FDEDEC;color:#7B241C;border:2px solid #C0392B;display:block}
+.msg.success{background:#EAFAF1;color:#1A7340;border:2px solid #27AE60;display:block}
+.hint{text-align:center;margin-top:13px;font-size:0.73rem;color:#7B6E8D;background:#F5F0EA;border-radius:8px;padding:8px 10px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <span class="globe">🌍</span>
+    <h1>Zetu Learn</h1>
+    <p>Adaptive ZIMSEC Grade 7 Study Platform</p>
+    <span class="zimsec-tag">📋 Paper 1 &amp; Paper 2 · All 6 Subjects</span>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('login')">Login</button>
+    <button class="tab-btn" onclick="showTab('register')">Register</button>
+  </div>
+
+  <div class="form active" id="loginForm">
+    <div class="field"><label>Username</label><input type="text" id="lu" placeholder="Enter your username" autocomplete="username"/></div>
+    <div class="field"><label>Password</label><input type="password" id="lp" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <button class="btn" id="loginBtn" onclick="doLogin()">Login →</button>
+    <div class="msg" id="loginMsg"></div>
+    <div class="hint">🔑 Admin: username <b>admin</b> / password <b>admin123</b><br>New student? Click <b>Register</b> above.</div>
+  </div>
+
+  <div class="form" id="registerForm">
+    <div class="field"><label>Full Name</label><input type="text" id="rn" placeholder="e.g. Chipo Moyo"/></div>
+    <div class="field"><label>Username</label><input type="text" id="ru" placeholder="Choose a username (no spaces)"/></div>
+    <div class="field"><label>Password</label><input type="password" id="rp" placeholder="At least 4 characters"/></div>
+    <button class="btn" id="regBtn" onclick="doRegister()">Create Account →</button>
+    <div class="msg" id="regMsg"></div>
+  </div>
+</div>
+<script>
+function showTab(t){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',(t==='login'&&i===0)||(t==='register'&&i===1)));
+  document.getElementById('loginForm').classList.toggle('active',t==='login');
+  document.getElementById('registerForm').classList.toggle('active',t==='register');
+}
+async function doLogin(){
+  const btn=document.getElementById('loginBtn'),msg=document.getElementById('loginMsg');
+  const u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value;
+  if(!u||!p){showMsg(msg,'Please enter username and password','error');return;}
+  btn.disabled=true;btn.textContent='Logging in...';
+  try{
+    const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    const d=await r.json();
+    if(d.ok){window.location.href=d.role==='admin'?'/admin':'/dashboard';}
+    else{showMsg(msg,d.msg,'error');btn.disabled=false;btn.textContent='Login →';}
+  }catch(e){showMsg(msg,'Connection error. Try again.','error');btn.disabled=false;btn.textContent='Login →';}
+}
+async function doRegister(){
+  const btn=document.getElementById('regBtn'),msg=document.getElementById('regMsg');
+  const n=document.getElementById('rn').value.trim(),u=document.getElementById('ru').value.trim().toLowerCase(),p=document.getElementById('rp').value;
+  if(!n||!u||!p){showMsg(msg,'All fields are required','error');return;}
+  if(u.includes(' ')){showMsg(msg,'Username cannot have spaces','error');return;}
+  btn.disabled=true;btn.textContent='Creating account...';
+  try{
+    const r=await fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,username:u,password:p})});
+    const d=await r.json();
+    if(d.ok){showMsg(msg,'Account created! You can now login.','success');setTimeout(()=>showTab('login'),1500);}
+    else showMsg(msg,d.msg,'error');
+  }catch(e){showMsg(msg,'Connection error. Try again.','error');}
+  btn.disabled=false;btn.textContent='Create Account →';
+}
+function showMsg(el,txt,type){el.className='msg '+type;el.textContent=txt;}
+</script>
+</body>
+</html>

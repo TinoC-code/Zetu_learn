@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Zetu Learn – Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{--earth:#C0392B;--forest:#27AE60;--sky:#2980B9;--gold:#F39C12;--night:#1A0A2E;--sand:#FEF9F0;--card:#FFFDF7;--border:#E8D5B7;--muted:#7B6E8D;--radius:14px;--shadow:0 4px 16px rgba(26,10,46,0.10)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito',sans-serif;background:var(--sand);color:var(--night);min-height:100vh;padding-bottom:80px}
+  .topbar{background:linear-gradient(135deg,#1A0A2E,#4A1A8E);padding:0 18px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 14px rgba(26,10,46,0.4)}
+  .brand{font-family:'Baloo 2',cursive;color:#fff;font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:8px}
+  .logout{color:rgba(255,255,255,0.7);font-size:0.8rem;text-decoration:underline;cursor:pointer}
+  .app{max-width:960px;margin:0 auto;padding:18px 14px}
+  .banner{background:linear-gradient(135deg,#1A0A2E,#2D1B5E);border-radius:var(--radius);padding:18px 20px;color:#fff;margin-bottom:18px}
+  .banner h2{font-family:'Baloo 2',cursive;font-size:1.2rem;margin-bottom:3px}
+  .banner p{font-size:0.82rem;opacity:0.75}
+  .sec-title{font-family:'Baloo 2',cursive;font-size:1.1rem;color:var(--earth);margin-bottom:12px;font-weight:800}
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .stat-box{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;box-shadow:var(--shadow)}
+  .stat-num{font-family:'Baloo 2',cursive;font-size:2rem;font-weight:800;color:var(--earth)}
+  .stat-lbl{font-size:0.75rem;color:var(--muted);font-weight:600;margin-top:2px}
+  .chart-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .tbl-wrap{overflow-x:auto;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:0.83rem}
+  thead th{background:linear-gradient(135deg,var(--earth),#8E1B0F);color:#fff;padding:10px 12px;text-align:left;font-weight:700;white-space:nowrap}
+  thead th:first-child{border-radius:10px 0 0 0}
+  thead th:last-child{border-radius:0 10px 0 0}
+  tbody td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tbody tr:hover td{background:#FFF8F0}
+  .badge{display:inline-block;border-radius:8px;padding:2px 9px;font-weight:700;font-size:0.75rem}
+  .b-high{background:#EAFAF1;color:#1A7340}
+  .b-mid{background:#FEF3CD;color:#7D6608}
+  .b-low{background:#FDEDEC;color:#7B241C}
+  .b-none{background:#F5F0EA;color:var(--muted)}
+  .expand-btn{border:none;background:none;color:var(--sky);font-weight:700;font-size:0.78rem;cursor:pointer;font-family:'Nunito',sans-serif}
+  .detail-row{display:none;background:#FFF8F0}
+  .detail-row td{padding:14px}
+  .subj-mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .subj-mini{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center}
+  .sm-icon{font-size:1.3rem}
+  .sm-name{font-size:0.68rem;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.2}
+  .sm-pct{font-family:'Baloo 2',cursive;font-size:1.35rem;font-weight:800}
+  .weak-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .weak-tag{background:#FDEDEC;border:1px solid #F5B7B1;border-radius:6px;padding:2px 8px;font-size:0.7rem;font-weight:700;color:#7B241C}
+  .no-data{text-align:center;padding:30px;color:var(--muted);font-weight:700}
+  .weak-item{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:13px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+  .wi-info b{font-size:0.88rem}
+  .wi-info small{display:block;color:var(--muted);font-size:0.74rem;margin-top:2px}
+  .wi-pct{font-family:'Baloo 2',cursive;font-size:1.5rem;font-weight:800}
+  .paper-badges{display:flex;gap:5px;flex-wrap:wrap}
+  .pb{font-size:0.7rem;font-weight:700;border-radius:6px;padding:2px 7px;border:1.5px solid}
+  .pb-p1{background:#EBF5FB;color:#1A5276;border-color:#2980B9}
+  .pb-p2{background:#FEF9E7;color:#7D6608;border-color:#F39C12}
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--border);display:flex;z-index:200;box-shadow:0 -4px 16px rgba(26,10,46,0.08)}
+  .bnav{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 12px;cursor:pointer;font-size:0.63rem;font-weight:700;color:var(--muted);gap:3px;text-decoration:none}
+  .bnav .bi{font-size:1.3rem}
+  .bnav.active{color:var(--earth)}
+  .page{display:none}.page.active{display:block}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">🌍 Zetu Learn &nbsp;<span style="font-size:0.65rem;background:rgba(255,255,255,0.15);border-radius:6px;padding:2px 7px;font-family:'Nunito',sans-serif">ADMIN</span></div>
+  <a href="/logout" class="logout">Logout</a>
+</div>
+
+<div class="app">
+  <div class="banner">
+    <h2>👨‍💼 Administrator Dashboard</h2>
+    <p>Monitor all student performance across ZIMSEC Grade 7 — Paper 1 &amp; Paper 2.</p>
+  </div>
+
+  <!-- PAGE: OVERVIEW -->
+  <div class="page active" id="pgOverview">
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num" id="totStudents">0</div><div class="stat-lbl">Students</div></div>
+      <div class="stat-box"><div class="stat-num" id="totAttempts">0</div><div class="stat-lbl">Total Attempts</div></div>
+      <div class="stat-box"><div class="stat-num" id="avgAcc">—</div><div class="stat-lbl">Class Avg Accuracy</div></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="sec-title" style="margin-bottom:10px">📊 Class Average per Subject</div>
+      <canvas id="classChart" height="200"></canvas>
+    </div>
+
+    <div class="sec-title">👨‍🎓 All Students</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Name</th><th>Username</th><th>Joined</th>
+          <th>Accuracy</th><th>P1</th><th>P2</th><th>Attempts</th><th></th>
+        </tr></thead>
+        <tbody id="studentRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGE: WEAK AREAS -->
+  <div class="page" id="pgWeak">
+    <div class="sec-title">⚠️ Class-Wide Weak Topics</div>
+    <div id="classWeakList"></div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <div class="bnav active" id="bn0" onclick="showPg('pgOverview','bn0')"><span class="bi">🏠</span>Overview</div>
+  <div class="bnav" id="bn1" onclick="showPg('pgWeak','bn1')"><span class="bi">⚠️</span>Weak Areas</div>
+  <a class="bnav" href="/logout"><span class="bi">🚪</span>Logout</a>
+</div>
+
+<script>
+const STUDENTS = {{ students|tojson }};
+const ALL_STATS = {{ all_stats|safe }};
+const SUBJECTS = [
+  {id:'maths',   name:'Maths',      icon:'🔢', color:'#2980B9'},
+  {id:'english', name:'English',    icon:'📝', color:'#8E44AD'},
+  {id:'shona',   name:'Shona',      icon:'🗣️', color:'#009688'},
+  {id:'agst',    name:'Agric+Sci',  icon:'🌱', color:'#27AE60'},
+  {id:'social',  name:'Social Sci', icon:'🌍', color:'#E67E22'},
+  {id:'pea',     name:'PE & Arts',  icon:'🎨', color:'#E91E63'},
+];
+
+function pct(c,t){return t>0?Math.round(c/t*100):null;}
+function overall(st){let c=0,t=0;Object.values(st).forEach(s=>{c+=s.correct||0;t+=s.total||0;});return pct(c,t);}
+function totalAtt(st){let t=0;Object.values(st).forEach(s=>{t+=s.total||0;});return t;}
+function paperPct(st,p){let c=0,t=0;Object.values(st).forEach(s=>{const pd=s.papers&&s.papers[p];if(pd){c+=pd.correct||0;t+=pd.total||0;}});return pct(c,t);}
+
+// summary
+let gC=0,gT=0,gAttempts=0;
+Object.values(ALL_STATS).forEach(st=>{Object.values(st).forEach(s=>{gC+=s.correct||0;gT+=s.total||0;gAttempts+=s.total||0;});});
+document.getElementById('totStudents').textContent=STUDENTS.length;
+document.getElementById('totAttempts').textContent=gAttempts;
+document.getElementById('avgAcc').textContent=gT>0?Math.round(gC/gT*100)+'%':'—';
+
+// class chart
+const classAvg=SUBJECTS.map(s=>{let c=0,t=0;Object.values(ALL_STATS).forEach(st=>{const d=st[s.id];if(d){c+=d.correct||0;t+=d.total||0;}});return t>0?Math.round(c/t*100):0;});
+new Chart(document.getElementById('classChart').getContext('2d'),{
+  type:'bar',
+  data:{labels:SUBJECTS.map(s=>s.icon+' '+s.name),datasets:[{data:classAvg,backgroundColor:SUBJECTS.map(s=>s.color+'99'),borderColor:SUBJECTS.map(s=>s.color),borderWidth:2,borderRadius:8}]},
+  options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}}
+});
+
+// badge helpers
+function bClass(p){return p===null?'b-none':p>=75?'b-high':p>=50?'b-mid':'b-low';}
+function bText(p){return p===null?'—':p+'%';}
+
+// student rows
+const tbody=document.getElementById('studentRows');
+if(!STUDENTS.length){
+  tbody.innerHTML='<tr><td colspan="8" class="no-data">No students registered yet.</td></tr>';
+} else {
+  STUDENTS.forEach((s,i)=>{
+    const st=ALL_STATS[s.username]||{};
+    const ov=overall(st), p1=paperPct(st,'P1'), p2=paperPct(st,'P2'), att=totalAtt(st);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><b>${s.name}</b></td>
+      <td style="color:var(--muted);font-size:0.78rem">${s.username}</td>
+      <td style="color:var(--muted);font-size:0.75rem">${s.created||'—'}</td>
+      <td><span class="badge ${bClass(ov)}">${bText(ov)}</span></td>
+      <td><span class="badge pb-p1">${bText(p1)}</span></td>
+      <td><span class="badge pb-p2">${bText(p2)}</span></td>
+      <td style="font-weight:700">${att}</td>
+      <td><button class="expand-btn" onclick="toggle(${i})">▼ View</button></td>`;
+    tbody.appendChild(tr);
+
+    // detail row
+    const dr=document.createElement('tr');
+    dr.className='detail-row'; dr.id='dr'+i;
+    const subjHtml=SUBJECTS.map(sub=>{
+      const d=st[sub.id]; const p=d&&d.total>0?Math.round(d.correct/d.total*100):null;
+      const col=p===null?'var(--muted)':p>=75?'var(--forest)':p>=50?'var(--gold)':'var(--earth)';
+      return `<div class="subj-mini"><div class="sm-icon">${sub.icon}</div><div class="sm-pct" style="color:${col}">${p!==null?p+'%':'—'}</div><div class="sm-name">${sub.name}</div></div>`;
+    }).join('');
+    let weakHtml='';
+    Object.entries(st).forEach(([subj,sd])=>{
+      if(sd.topics){Object.entries(sd.topics).forEach(([t,d])=>{
+        if(d.total>0&&Math.round(d.correct/d.total*100)<60)
+          weakHtml+=`<span class="weak-tag">⚠️ ${t} (${Math.round(d.correct/d.total*100)}%)</span>`;
+      });}
+    });
+    dr.innerHTML=`<td colspan="8">
+      <div style="font-weight:700;font-size:0.82rem;margin-bottom:8px;color:var(--night)">📊 Subject Breakdown</div>
+      <div class="subj-mini-grid">${subjHtml}</div>
+      ${weakHtml?`<div><b style="font-size:0.8rem;color:var(--earth)">Weak Topics:</b><div class="weak-tags">${weakHtml}</div></div>`:''}
+    </td>`;
+    tbody.appendChild(dr);
+  });
+}
+
+function toggle(i){const d=document.getElementById('dr'+i);d.style.display=d.style.display==='table-row'?'none':'table-row';}
+
+// class weak areas
+const weakMap={};
+Object.values(ALL_STATS).forEach(st=>{
+  Object.entries(st).forEach(([subj,s])=>{
+    if(s.topics){Object.entries(s.topics).forEach(([t,d])=>{
+      if(!weakMap[t])weakMap[t]={c:0,tot:0,subj};
+      weakMap[t].c+=d.correct||0; weakMap[t].tot+=d.total||0;
+    });}
+  });
+});
+const weakList=document.getElementById('classWeakList');
+const entries=Object.entries(weakMap).filter(([,d])=>d.tot>0&&Math.round(d.c/d.tot*100)<60).sort((a,b)=>Math.round(a[1].c/a[1].tot*100)-Math.round(b[1].c/b[1].tot*100));
+if(!entries.length){
+  weakList.innerHTML='<div style="background:#EAFAF1;border:2px solid #A9DFBF;border-radius:12px;padding:20px;text-align:center;color:#1A7340;font-weight:700">🎉 No class-wide weak areas detected yet!</div>';
+} else {
+  weakList.innerHTML=entries.map(([t,d])=>{
+    const p=Math.round(d.c/d.tot*100);
+    const col=p<30?'var(--earth)':p<50?'#E67E22':'var(--gold)';
+    return `<div class="weak-item">
+      <div class="wi-info"><b>${t}</b><small>${d.tot} attempt(s) across all students</small></div>
+      <div class="wi-pct" style="color:${col}">${p}%</div>
+    </div>`;
+  }).join('');
+}
+
+function showPg(id,bn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
+  document.getElementById(bn).classList.add('active');
+}
+</script>
+</body>
+</html>

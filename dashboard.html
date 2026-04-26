@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Zetu Learn – Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--earth:#C0392B;--forest:#27AE60;--sky:#2980B9;--gold:#F39C12;--night:#1A0A2E;--sand:#FEF9F0;--card:#FFFDF7;--border:#E8D5B7;--muted:#7B6E8D;--radius:16px;--shadow:0 4px 20px rgba(26,10,46,0.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--sand);color:var(--night);min-height:100vh;padding-bottom:80px}
+.topbar{background:linear-gradient(135deg,var(--earth),#8E1B0F);padding:0 18px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 14px rgba(192,57,43,0.3)}
+.brand{font-family:'Baloo 2',cursive;color:#fff;font-size:1.25rem;font-weight:800}
+.user-chip{background:rgba(255,255,255,0.15);border-radius:20px;padding:4px 12px;color:#FFE082;font-weight:700;font-size:0.8rem}
+.logout{color:rgba(255,255,255,0.7);font-size:0.78rem;cursor:pointer;text-decoration:underline}
+.app{max-width:700px;margin:0 auto;padding:16px 13px}
+.welcome{background:linear-gradient(135deg,var(--night),#3D1B6E);border-radius:var(--radius);padding:18px 20px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden}
+.welcome::after{content:'📚';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:4rem;opacity:0.12}
+.welcome h2{font-family:'Baloo 2',cursive;font-size:1.15rem;margin-bottom:3px}
+.welcome p{font-size:0.8rem;opacity:0.78}
+.sec-title{font-family:'Baloo 2',cursive;font-size:1.1rem;color:var(--earth);margin-bottom:11px;font-weight:800}
+.subject-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.subj-card{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:13px 8px;text-align:center;cursor:pointer;transition:all 0.2s;box-shadow:var(--shadow);text-decoration:none;display:block}
+.subj-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(26,10,46,0.15)}
+.subj-icon{font-size:1.85rem;margin-bottom:4px}
+.subj-name{font-weight:700;font-size:0.69rem;color:var(--night);line-height:1.3}
+.subj-pbar{height:4px;background:var(--border);border-radius:4px;margin-top:7px;overflow:hidden}
+.subj-pfill{height:100%;border-radius:4px;transition:width 0.6s}
+.subj-pct{font-size:0.63rem;color:var(--muted);font-weight:700;margin-top:3px}
+.paper-badges{display:flex;gap:4px;justify-content:center;margin-top:4px;flex-wrap:wrap}
+.pb{font-size:0.58rem;font-weight:700;border-radius:5px;padding:1px 5px;border:1px solid}
+.pb1{background:#EBF5FB;color:#1A5276;border-color:#2980B9}
+.pb2{background:#FEF9E7;color:#7D6608;border-color:#F39C12}
+.chart-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:16px}
+.stat-box{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:15px;text-align:center;box-shadow:var(--shadow)}
+.stat-num{font-family:'Baloo 2',cursive;font-size:2rem;font-weight:800;color:var(--earth)}
+.stat-lbl{font-size:0.76rem;color:var(--muted);font-weight:600;margin-top:2px}
+.weak-list{display:grid;gap:8px}
+.weak-item{background:#FDEDEC;border:2px solid #F5B7B1;border-radius:11px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between}
+.weak-item .wi-left{font-weight:700;font-size:0.85rem;color:#7B241C}
+.weak-item .wi-right{display:flex;align-items:center;gap:7px}
+.wi-pct{background:#C0392B;color:#fff;border-radius:7px;padding:2px 9px;font-weight:700;font-size:0.75rem}
+.no-weak{background:#EAFAF1;border:2px solid #A9DFBF;border-radius:11px;padding:14px;text-align:center;color:#1A7340;font-weight:700;font-size:0.88rem}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--border);display:flex;z-index:200;box-shadow:0 -4px 16px rgba(26,10,46,0.08)}
+.bnav{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 12px;cursor:pointer;font-size:0.62rem;font-weight:700;color:var(--muted);gap:3px;text-decoration:none}
+.bnav .bi{font-size:1.3rem}
+.bnav.active{color:var(--earth)}
+.page{display:none}.page.active{display:block}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">🌍 Zetu Learn</div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="user-chip">👤 {{ name }}</div>
+    <a href="/logout" class="logout">Logout</a>
+  </div>
+</div>
+
+<div class="app">
+  <!-- HOME PAGE -->
+  <div class="page active" id="pgHome">
+    <div class="welcome">
+      <h2>Mhoro, {{ name }}! 👋</h2>
+      <p>ZIMSEC Grade 7 · Choose a subject and start practising Paper 1 or Paper 2!</p>
+    </div>
+    <div class="sec-title">📚 Subjects</div>
+    <div class="subject-grid" id="subjectGrid"></div>
+  </div>
+
+  <!-- PROGRESS PAGE -->
+  <div class="page" id="pgProgress">
+    <div class="sec-title">📊 My Progress</div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num" id="sQ">0</div><div class="stat-lbl">Quizzes Done</div></div>
+      <div class="stat-box"><div class="stat-num" id="sA">—</div><div class="stat-lbl">Accuracy</div></div>
+      <div class="stat-box"><div class="stat-num" id="sP1">—</div><div class="stat-lbl">Paper 1 Avg</div></div>
+      <div class="stat-box"><div class="stat-num" id="sP2">—</div><div class="stat-lbl">Paper 2 Avg</div></div>
+    </div>
+    <div class="chart-card">
+      <div class="sec-title" style="margin-bottom:9px">📈 Accuracy per Subject</div>
+      <canvas id="mainChart" height="220"></canvas>
+    </div>
+    <div class="sec-title">⚠️ Topics to Improve</div>
+    <div id="weakList" class="weak-list"></div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <div class="bnav active" id="bn0" onclick="showPg('pgHome','bn0')"><span class="bi">🏠</span>Home</div>
+  <div class="bnav" id="bn1" onclick="showPg('pgProgress','bn1')"><span class="bi">📊</span>Progress</div>
+  <a class="bnav" href="/logout"><span class="bi">🚪</span>Logout</a>
+</div>
+
+<script>
+const STATS = {{ stats|safe }};
+const SUBJECTS = [
+  {id:'maths',   name:'Mathematics',          icon:'🔢', color:'#2980B9'},
+  {id:'english', name:'English Language',     icon:'📝', color:'#8E44AD'},
+  {id:'shona',   name:'Shona (ChiShona)',      icon:'🗣️', color:'#009688'},
+  {id:'agst',    name:'Agric, Science & ICT',  icon:'🌱', color:'#27AE60'},
+  {id:'social',  name:'Social Sciences',       icon:'🌍', color:'#E67E22'},
+  {id:'pea',     name:'PE & Arts',             icon:'🎨', color:'#E91E63'},
+];
+const PAPERS_HAS_P2 = ['maths','english','shona','agst','social'];
+
+function getPct(id){const s=STATS[id];return s&&s.total>0?Math.round(s.correct/s.total*100):null;}
+function getPaperPct(id,p){const s=STATS[id];if(!s||!s.papers||!s.papers[p])return null;const d=s.papers[p];return d.total>0?Math.round(d.correct/d.total*100):null;}
+
+// Subject grid
+document.getElementById('subjectGrid').innerHTML=SUBJECTS.map(s=>{
+  const pct=getPct(s.id); const p1=getPaperPct(s.id,'P1'); const p2=getPaperPct(s.id,'P2');
+  const hasP2=PAPERS_HAS_P2.includes(s.id);
+  return `<a class="subj-card" href="/study/${s.id}">
+    <div class="subj-icon">${s.icon}</div>
+    <div class="subj-name">${s.name}</div>
+    <div class="paper-badges">
+      <span class="pb pb1">P1${p1!==null?' '+p1+'%':''}</span>
+      ${hasP2?`<span class="pb pb2">P2${p2!==null?' '+p2+'%':''}</span>`:''}
+    </div>
+    <div class="subj-pbar"><div class="subj-pfill" style="width:${pct||0}%;background:${s.color}"></div></div>
+    <div class="subj-pct">${pct!==null?pct+'% overall':'Not started'}</div>
+  </a>`;
+}).join('');
+
+function showPg(id,bn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
+  document.getElementById(bn).classList.add('active');
+  if(id==='pgProgress')renderProgress();
+}
+
+let chart=null;
+function renderProgress(){
+  // summary stats
+  let totC=0,totT=0,p1C=0,p1T=0,p2C=0,p2T=0,quizCount=0;
+  Object.values(STATS).forEach(s=>{
+    totC+=s.correct||0; totT+=s.total||0;
+    if(s.papers){
+      if(s.papers.P1){p1C+=s.papers.P1.correct||0;p1T+=s.papers.P1.total||0;}
+      if(s.papers.P2){p2C+=s.papers.P2.correct||0;p2T+=s.papers.P2.total||0;}
+    }
+    quizCount+=s.total||0;
+  });
+  document.getElementById('sQ').textContent=quizCount;
+  document.getElementById('sA').textContent=totT>0?Math.round(totC/totT*100)+'%':'—';
+  document.getElementById('sP1').textContent=p1T>0?Math.round(p1C/p1T*100)+'%':'—';
+  document.getElementById('sP2').textContent=p2T>0?Math.round(p2C/p2T*100)+'%':'—';
+
+  // chart
+  const labels=SUBJECTS.map(s=>s.icon+' '+s.name.split(' ')[0]);
+  const data=SUBJECTS.map(s=>getPct(s.id)||0);
+  const colors=SUBJECTS.map(s=>s.color);
+  const ctx=document.getElementById('mainChart').getContext('2d');
+  if(chart)chart.destroy();
+  chart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data,backgroundColor:colors.map(c=>c+'99'),borderColor:colors,borderWidth:2,borderRadius:8}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}}});
+
+  // weak topics
+  let html='';
+  SUBJECTS.forEach(s=>{
+    const st=STATS[s.id];
+    if(st&&st.topics){
+      Object.entries(st.topics).forEach(([t,d])=>{
+        if(d.total>0){
+          const p=Math.round(d.correct/d.total*100);
+          if(p<60) html+=`<div class="weak-item"><div class="wi-left">${s.icon} ${t}</div><div class="wi-right"><span class="wi-pct">${p}%</span></div></div>`;
+        }
+      });
+    }
+  });
+  document.getElementById('weakList').innerHTML=html||'<div class="no-weak">🎉 No weak topics yet — keep studying!</div>';
+}
+</script>
+</body>
+</html>
